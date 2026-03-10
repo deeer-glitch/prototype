@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘의집 — 로그인 유도 UX 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --blue:#1E6DFF;
+  --blue-dim:#EBF1FF;
+  --kakao:#FEE500;
+  --naver:#03C75A;
+  --g50:#F7F8FA;
+  --g100:#F0F2F5;
+  --g200:#E2E5EA;
+  --g300:#C9CDD4;
+  --g400:#9EA4AD;
+  --g500:#6B7280;
+  --g700:#374151;
+  --g900:#111827;
+  --white:#fff;
+}
+
+body {
+  font-family:'Noto Sans KR',sans-serif;
+  background:#1a1a1f;
+  min-height:100vh;
+  padding:0;
+}
+
+/* ── 페이지 헤더 ── */
+.page-header {
+  padding:32px 40px 0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.page-title {
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#555;
+}
+.page-subtitle {
+  font-size:24px;
+  font-weight:900;
+  color:#fff;
+  margin-top:4px;
+  letter-spacing:-.02em;
+}
+
+/* ── 솔루션 그룹 라벨 ── */
+.group-label {
+  padding:28px 40px 0;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.group-badge {
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--blue);
+  background:rgba(30,109,255,.15);
+  padding:4px 12px;
+  border-radius:20px;
+}
+.group-name {
+  font-size:14px;
+  font-weight:600;
+  color:#aaa;
+}
+.group-line {
+  flex:1;
+  height:1px;
+  background:rgba(255,255,255,.07);
+}
+
+/* ── 디바이스 그리드 ── */
+.devices-row {
+  display:flex;
+  gap:24px;
+  padding:20px 40px 40px;
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.devices-row::-webkit-scrollbar { display:none; }
+
+/* ── 디바이스 카드 ── */
+.device-card {
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.device-meta {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.device-step {
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.06em;
+  color:var(--blue);
+  text-transform:uppercase;
+}
+.device-desc {
+  font-size:13px;
+  font-weight:500;
+  color:#ccc;
+}
+.device-sub {
+  font-size:11px;
+  color:#666;
+}
+
+/* ── 폰 프레임 ── */
+.phone {
+  width:360px;
+  height:700px;
+  background:#fff;
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.08),
+    0 24px 64px rgba(0,0,0,.55),
+    inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.phone-inner {
+  width:100%;
+  height:100%;
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+}
+
+/* ── 상태바 ── */
+.sb {
+  height:44px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  flex-shrink:0;
+  position:relative;
+  z-index:5;
+}
+.sb-time { font-size:12px; font-weight:700; color:var(--g900); }
+.sb-icons { display:flex; align-items:center; gap:4px; }
+.sb-icons svg { width:16px; height:16px; fill:var(--g900); }
+.sb-battery {
+  width:20px; height:10px; border:1.5px solid var(--g900);
+  border-radius:2px; position:relative;
+}
+.sb-battery::after {
+  content:'';
+  position:absolute;
+  right:-4px; top:50%; transform:translateY(-50%);
+  width:2px; height:5px;
+  background:var(--g900); border-radius:0 1px 1px 0;
+}
+.sb-battery-fill {
+  position:absolute; inset:1.5px;
+  background:var(--g900); border-radius:1px;
+  width:75%;
+}
+
+/* ── 상단 네비 ── */
+.nav {
+  height:48px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  padding:0 14px;
+  gap:8px;
+  border-bottom:1px solid var(--g100);
+  flex-shrink:0;
+  position:relative;
+  z-index:5;
+}
+.nav-back {
+  width:32px; height:32px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; color:var(--g900); cursor:pointer;
+  border-radius:50%;
+}
+.nav-back:active { background:var(--g100); }
+.nav-title { flex:1; font-size:15px; font-weight:700; color:var(--g900); }
+.nav-action { font-size:18px; cursor:pointer; padding:4px; color:var(--g700); }
+
+/* ── 스크롤 영역 ── */
+.scroll {
+  flex:1;
+  overflow-y:auto;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  background:#fff;
+}
+.scroll::-webkit-scrollbar { display:none; }
+
+/* ── 콘텐츠 이미지 플레이스홀더 ── */
+.hero {
+  width:100%; height:240px;
+  position:relative;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.hero-inner {
+  width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:6px;
+}
+.hero-emoji { font-size:52px; }
+.hero-caption { font-size:11px; color:rgba(255,255,255,.5); font-weight:500; }
+
+/* ── 포스트 ── */
+.post-author {
+  display:flex; align-items:center; gap:10px;
+  padding:14px 16px;
+}
+.av {
+  width:34px; height:34px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; color:#fff; flex-shrink:0;
+}
+.author-name { font-size:13px; font-weight:700; color:var(--g900); }
+.author-sub { font-size:11px; color:var(--g400); margin-top:1px; }
+.follow-btn {
+  margin-left:auto;
+  font-size:12px; font-weight:700; color:var(--blue);
+  border:1.5px solid var(--blue); border-radius:20px;
+  padding:5px 14px; cursor:pointer; background:none;
+  font-family:inherit;
+}
+
+.post-body { padding:0 16px 12px; }
+.post-title { font-size:16px; font-weight:800; color:var(--g900); line-height:1.4; margin-bottom:8px; }
+.post-text { font-size:13px; color:var(--g700); line-height:1.7; }
+
+.post-tags { padding:0 16px 12px; display:flex; gap:6px; flex-wrap:wrap; }
+.tag {
+  font-size:11px; color:var(--blue); background:var(--blue-dim);
+  padding:4px 10px; border-radius:20px; font-weight:600;
+}
+
+.post-stats {
+  display:flex; gap:16px;
+  padding:10px 16px;
+  border-top:1px solid var(--g100);
+  border-bottom:1px solid var(--g100);
+}
+.stat { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--g500); }
+
+/* ── 댓글 섹션 ── */
+.cmt-section { padding:16px; }
+.cmt-header {
+  font-size:14px; font-weight:700; color:var(--g900);
+  margin-bottom:14px;
+  display:flex; align-items:center; gap:6px;
+}
+.cmt-count {
+  font-size:12px; font-weight:600; color:var(--g500);
+  background:var(--g100); padding:2px 8px; border-radius:20px;
+}
+.cmt-item { display:flex; gap:10px; margin-bottom:14px; }
+.cmt-av {
+  width:28px; height:28px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; color:#fff; flex-shrink:0;
+}
+.cmt-nick { font-size:12px; font-weight:700; color:var(--g900); margin-bottom:3px; }
+.cmt-text { font-size:13px; color:var(--g700); line-height:1.5; }
+.cmt-time { font-size:11px; color:var(--g400); margin-top:3px; }
+
+/* ── 블러 게이트 ── */
+.blur-gate { position:relative; }
+.blurred { filter:blur(5px); pointer-events:none; user-select:none; opacity:.65; }
+.blur-grad {
+  position:absolute; bottom:0; left:0; right:0; height:130px;
+  background:linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,.95) 55%, #fff 100%);
+  pointer-events:none;
+}
+.blur-cta {
+  position:absolute; bottom:0; left:0; right:0;
+  padding:0 0 6px;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.blur-hint {
+  font-size:13px; color:var(--g700); font-weight:500; text-align:center;
+}
+.blur-hint strong { color:var(--g900); font-weight:800; }
+.primary-btn {
+  width:100%; max-width:320px;
+  background:var(--blue); color:#fff;
+  border:none; border-radius:12px;
+  padding:14px; font-size:14px; font-weight:700;
+  cursor:pointer; font-family:inherit;
+  transition:filter .15s;
+}
+.primary-btn:active { filter:brightness(.9); }
+
+/* ── 댓글 없음 케이스 ── */
+.cmt-empty {
+  background:var(--g50); border-radius:14px;
+  padding:22px 16px; text-align:center;
+}
+.cmt-empty-icon { font-size:30px; margin-bottom:8px; }
+.cmt-empty-text { font-size:13px; color:var(--g500); margin-bottom:14px; line-height:1.6; }
+.cmt-input-gate {
+  display:flex; align-items:center; gap:10px;
+  background:#fff; border:1.5px solid var(--g200);
+  border-radius:12px; padding:12px 14px; cursor:pointer;
+  text-align:left;
+}
+.cmt-input-gate:active { background:var(--g50); }
+.cmt-placeholder { font-size:13px; color:var(--g400); flex:1; }
+
+/* ── PDP ── */
+.pdp-img {
+  width:100%; height:220px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:64px;
+}
+.pdp-info { padding:14px 16px; }
+.pdp-brand { font-size:11px; color:var(--g400); font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px; }
+.pdp-name { font-size:15px; font-weight:700; color:var(--g900); line-height:1.4; margin-bottom:10px; }
+.pdp-price-row { display:flex; align-items:baseline; gap:8px; margin-bottom:14px; }
+.pdp-discount { font-size:15px; font-weight:800; color:#FF3B30; }
+.pdp-price { font-size:17px; font-weight:800; color:var(--g900); }
+.pdp-original { font-size:12px; color:var(--g400); text-decoration:line-through; }
+.pdp-actions { display:flex; gap:8px; }
+.wish-btn {
+  width:48px; height:48px; flex-shrink:0;
+  border:1.5px solid var(--g200); border-radius:12px;
+  background:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:20px; cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+.wish-btn:active { background:var(--g50); }
+.buy-btn {
+  flex:1; height:48px; background:var(--blue);
+  border:none; border-radius:12px; color:#fff;
+  font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;
+}
+
+/* ── 집들이/노하우/CC 타입탭 ── */
+.type-tabs {
+  display:flex; border-bottom:1px solid var(--g200);
+  background:#fff; position:relative; z-index:4;
+}
+.type-tab {
+  flex:1; padding:11px 4px;
+  font-size:12px; font-weight:600; color:var(--g400);
+  background:none; border:none; border-bottom:2px solid transparent;
+  cursor:pointer; font-family:inherit;
+  transition:color .15s, border-color .15s;
+}
+.type-tab.on { color:var(--blue); font-weight:700; border-bottom-color:var(--blue); }
+
+/* 콘텐츠 타입 뷰 */
+.type-view { display:none; }
+.type-view.on { display:block; }
+
+/* 카드 그리드 */
+.card-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.card-cell { position:relative; aspect-ratio:1; overflow:hidden; }
+.card-bg { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:36px; }
+.card-heart {
+  position:absolute; top:8px; right:8px;
+  width:30px; height:30px; border-radius:50%;
+  background:rgba(0,0,0,.32); backdrop-filter:blur(4px);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; cursor:pointer;
+}
+
+/* 소셜 증거 배지 */
+.social-proof {
+  background:var(--g50); border-radius:12px;
+  padding:12px 14px; margin:12px 16px 0;
+  display:flex; flex-direction:column; gap:2px;
+}
+.sp-label { font-size:11px; color:var(--g400); font-weight:500; }
+.sp-count { font-size:17px; font-weight:800; color:var(--blue); }
+.sp-count span { font-size:13px; color:var(--g500); font-weight:400; }
+
+.scrap-cta-wrap { padding:12px 16px; }
+.scrap-cta {
+  width:100%; padding:13px;
+  background:var(--g100); border:none; border-radius:12px;
+  font-size:14px; font-weight:700; color:var(--g700);
+  cursor:pointer; font-family:inherit;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.scrap-cta:active { background:var(--g200); }
+
+/* ── 바텀시트 ── */
+.sheet-backdrop {
+  position:absolute; inset:0;
+  background:rgba(0,0,0,.52);
+  z-index:100;
+  display:flex; align-items:flex-end;
+  border-radius:44px; overflow:hidden;
+  opacity:0; pointer-events:none;
+  transition:opacity .22s ease;
+}
+.sheet-backdrop.open { opacity:1; pointer-events:all; }
+
+.sheet {
+  width:100%; background:#fff;
+  border-radius:20px 20px 0 0;
+  padding:10px 20px 36px;
+  transform:translateY(100%);
+  transition:transform .28s cubic-bezier(.32,0,.15,1);
+}
+.sheet-backdrop.open .sheet { transform:translateY(0); }
+
+.sheet-handle {
+  width:36px; height:4px; background:var(--g200);
+  border-radius:2px; margin:0 auto 18px;
+}
+.sheet-title { font-size:16px; font-weight:800; color:var(--g900); text-align:center; margin-bottom:4px; }
+.sheet-sub { font-size:13px; color:var(--g500); text-align:center; line-height:1.6; margin-bottom:18px; }
+.sheet-sub strong { color:var(--g700); font-weight:700; }
+
+.social-btns { display:flex; flex-direction:column; gap:9px; margin-bottom:14px; }
+.soc-btn {
+  width:100%; height:48px; border-radius:12px; border:none;
+  font-size:14px; font-weight:700; font-family:inherit;
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  cursor:pointer; transition:filter .12s;
+}
+.soc-btn:active { filter:brightness(.92); }
+.btn-kakao { background:var(--kakao); color:#191919; }
+.btn-naver { background:var(--naver); color:#fff; }
+.btn-google { background:#fff; color:var(--g900); border:1.5px solid var(--g200); }
+.soc-icon { font-size:17px; }
+
+.email-link {
+  text-align:center; font-size:12px; color:var(--g400);
+  cursor:pointer; text-decoration:underline; padding:4px 0;
+}
+
+/* ── 앱 유도 시트 ── */
+.app-sheet-icon {
+  width:56px; height:56px; border-radius:14px;
+  background:linear-gradient(135deg,#1E6DFF,#0A46CC);
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; margin:4px auto 12px;
+}
+.app-sheet-title { font-size:17px; font-weight:800; color:var(--g900); text-align:center; margin-bottom:5px; }
+.app-sheet-sub { font-size:13px; color:var(--g500); text-align:center; line-height:1.6; margin-bottom:14px; }
+.app-benefits {
+  background:var(--g50); border-radius:12px;
+  padding:12px 14px; margin-bottom:16px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.benefit { display:flex; align-items:center; gap:9px; font-size:13px; color:var(--g700); }
+.benefit-icon { font-size:15px; width:20px; text-align:center; }
+
+.app-btn {
+  width:100%; height:48px; background:var(--blue);
+  border:none; border-radius:12px; color:#fff;
+  font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;
+  margin-bottom:10px; transition:filter .12s;
+}
+.app-btn:active { filter:brightness(.9); }
+.app-skip { text-align:center; font-size:13px; color:var(--g400); cursor:pointer; padding:4px; }
+
+/* ── 토스트 ── */
+.toast {
+  position:absolute; bottom:72px; left:14px; right:14px;
+  background:rgba(17,24,39,.95); color:#fff;
+  border-radius:12px; padding:12px 14px;
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; font-weight:500;
+  z-index:200;
+  opacity:0; transform:translateY(8px);
+  transition:opacity .2s ease, transform .2s ease;
+  pointer-events:none;
+  backdrop-filter:blur(8px);
+}
+.toast.show { opacity:1; transform:translateY(0); pointer-events:all; }
+.toast-icon { font-size:18px; flex-shrink:0; }
+.toast-action { margin-left:auto; font-size:12px; font-weight:700; color:#7CB4FF; cursor:pointer; white-space:nowrap; }
+
+/* ── 스텝 인디케이터 ── */
+.steps {
+  display:flex; align-items:center; gap:5px;
+  padding:10px 14px 0; flex-wrap:wrap;
+}
+.step {
+  font-size:10px; font-weight:700;
+  padding:3px 9px; border-radius:20px;
+  color:var(--g400); background:var(--g100);
+  display:flex; align-items:center; gap:3px;
+  transition:all .2s;
+}
+.step.active { color:var(--blue); background:var(--blue-dim); }
+.step.done { color:#16A34A; background:#F0FDF4; }
+.step-sep { font-size:10px; color:var(--g300); }
+
+/* ── 구분선 ── */
+.pdp-info-block {
+  padding:0 16px 16px;
+  border-top:8px solid var(--g50);
+  margin-top:6px;
+}
+.info-label { font-size:13px; font-weight:700; color:var(--g900); padding:14px 0 8px; }
+.info-text { font-size:13px; color:var(--g700); line-height:1.7; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">오늘의집 UA</div>
+    <div class="page-subtitle">로그인 유도 UX — 최종 프로토타입</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════
+     솔루션 1 : POST 댓글
+     ═══════════════════════ -->
+<div class="group-label">
+  <div class="group-badge">Solution 1</div>
+  <div class="group-name">Post — 댓글 기반 로그인 게이트</div>
+  <div class="group-line"></div>
+</div>
+
+<div class="devices-row">
+
+  <!-- 1-A: 블러 게이트 (댓글 있음) -->
+  <div class="device-card">
+    <div class="device-meta">
+      <div class="device-step">1-A · 댓글 3개 이상</div>
+      <div class="device-desc">블러 게이트</div>
+      <div class="device-sub">상위 2개 노출 → 나머지 블러 → 로그인 CTA</div>
+    </div>
+    <div class="phone" id="p1a">
+      <div class="phone-inner">
+        <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sb-battery"><div class="sb-battery-fill"></div></div></div></div>
+        <div class="nav"><div class="nav-back">‹</div><div class="nav-title">집꾸미기 후기</div><div class="nav-action">⋯</div></div>
+        <div class="scroll">
+          <div class="hero"><div class="hero-inner" style="background:linear-gradient(145deg,#EEF3FF,#DDE8FF)"><div class="hero-emoji">🛋️</div><div class="hero-caption">인테리어 사진</div></div></div>
+          <div class="post-author">
+            <div class="av" style="background:linear-gradient(135deg,#667eea,#764ba2)">김</div>
+            <div><div class="author-name">김자취생</div><div class="author-sub">팔로워 2.4만 · 인테리어</div></div>
+            <button class="follow-btn">팔로우</button>
+          </div>
+          <div class="post-body">
+            <div class="post-title">원룸 8평 인테리어 완성! 100만원으로 바꾼 내 공간</div>
+            <div class="post-text">처음엔 막막했는데 결국 해냈어요 😊 이케아 + 중고나라 조합으로 예산 절약하면서도 퀄리티 챙겼습니다. 특히 조명 바꾼 게 가장 효과가 컸어요...</div>
+          </div>
+          <div class="post-tags"><span class="tag">#원룸인테리어</span><span class="tag">#자취방</span><span class="tag">#이케아</span></div>
+          <div class="post-stats">
+            <div class="stat">👁️ <span>12,847</span></div>
+            <div class="stat">🔖 <span>2,341</span></div>
+            <div class="stat">💬 <span>47</span></div>
+          </div>
+          <div class="cmt-section">
+            <div class="cmt-header" style="display:flex;align-items:center;justify-content:space-between">
+              <span>댓글 <span class="cmt-count">47</span></span>
+              <div style="display:flex;gap:2px;background:var(--g100);border-radius:8px;padding:3px">
+                <button id="sort-popular" onclick="switchSort('popular')" style="font-size:11px;font-weight:700;padding:4px 10px;border:none;border-radius:6px;cursor:pointer;background:var(--g900);color:#fff;transition:all .2s">인기순</button>
+                <button id="sort-recent" onclick="switchSort('recent')" style="font-size:11px;font-weight:600;padding:4px 10px;border:none;border-radius:6px;cursor:pointer;background:transparent;color:var(--g500);transition:all .2s">최신순</button>
+              </div>
+            </div>
+            <!-- 노출 댓글 2개 (정렬에 따라 교체) -->
+            <div class="cmt-item" id="cmt-top-1">
+              <div class="cmt-av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">이</div>
+              <div><div class="cmt-nick">이인테리어</div><div class="cmt-text" id="cmt-top-1-text">와 진짜 너무 예쁘다... 저도 이케아 KALLAX 쓰는데 활용법이 다르네요 🥹</div><div class="cmt-time" id="cmt-top-1-time">좋아요 84</div></div>
+            </div>
+            <div class="cmt-item" id="cmt-top-2">
+              <div class="cmt-av" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">최</div>
+              <div><div class="cmt-nick" id="cmt-top-2-nick">최자취왕</div><div class="cmt-text" id="cmt-top-2-text">이사 준비 중인데 이 글 덕분에 방향 잡았어요! 전체 예산 내역 공유 가능한가요?</div><div class="cmt-time" id="cmt-top-2-time">좋아요 61</div></div>
+            </div>
+            <!-- 블러 게이트 -->
+            <div class="blur-gate">
+              <div class="blurred">
+                <div class="cmt-item">
+                  <div class="cmt-av" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">최</div>
+                  <div><div class="cmt-nick">최자취왕</div><div class="cmt-text">저 이사 준비 중인데 이 글 덕분에 방향 잡았어요! 혹시 전체 예산 내역 공유 가능한가요?</div><div class="cmt-time">4시간 전 · 좋아요 31</div></div>
+                </div>
+                <div class="cmt-item">
+                  <div class="cmt-av" style="background:linear-gradient(135deg,#fa709a,#fee140)">정</div>
+                  <div><div class="cmt-nick">정꾸미기</div><div class="cmt-text">이케아 쇼파 어떤 모델이에요??</div><div class="cmt-time">5시간 전 · 좋아요 9</div></div>
+                </div>
+              </div>
+              <div class="blur-grad"></div>
+              <div class="blur-cta">
+                <div class="blur-hint"><strong>댓글 47개 중 2개</strong>만 보이고 있어요</div>
+                <button class="primary-btn" onclick="open1a()">로그인하고 전체 보기</button>
+              </div>
+            </div>
+          </div>
+          <div style="height:24px"></div>
+        </div>
+
+        <!-- 로그인 시트 -->
+        <div class="sheet-backdrop" id="s1a" onclick="bgClose('s1a',event)">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">댓글 45개를 모두 볼 수 있어요</div>
+            <div class="sheet-sub">실제 경험자들의 솔직한 댓글을<br>로그인하면 전부 확인할 수 있어요</div>
+            <div class="social-btns">
+              <button class="soc-btn btn-kakao" onclick="doLogin('s1a','t1a')"><span class="soc-icon">💬</span>카카오로 로그인</button>
+              <button class="soc-btn btn-naver" onclick="doLogin('s1a','t1a')"><span class="soc-icon" style="font-weight:900;font-size:14px">N</span>네이버로 로그인</button>
+              <button class="soc-btn btn-google" onclick="doLogin('s1a','t1a')"><span class="soc-icon">G</span>구글로 로그인</button>
+            </div>
+            <div class="email-link">이메일로 로그인 ›</div>
+          </div>
+        </div>
+        <div class="toast" id="t1a"><span class="toast-icon">💬</span><span>댓글 전체가 공개됐어요!</span><span class="toast-action" onclick="hideToast('t1a')">닫기</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-B: 댓글 없음 → 입력창 게이트 -->
+  <div class="device-card">
+    <div class="device-meta">
+      <div class="device-step">1-B · 댓글 0개</div>
+      <div class="device-desc">입력창 게이트</div>
+      <div class="device-sub">첫 댓글 희소성 활용 → 입력창 탭 트리거</div>
+    </div>
+    <div class="phone" id="p1b">
+      <div class="phone-inner">
+        <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sb-battery"><div class="sb-battery-fill"></div></div></div></div>
+        <div class="nav"><div class="nav-back">‹</div><div class="nav-title">집꾸미기 후기</div><div class="nav-action">⋯</div></div>
+        <div class="scroll">
+          <div class="hero"><div class="hero-inner" style="background:linear-gradient(145deg,#E8F8EF,#D3F2E2)"><div class="hero-emoji">🪴</div><div class="hero-caption">인테리어 사진</div></div></div>
+          <div class="post-author">
+            <div class="av" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">박</div>
+            <div><div class="author-name">박플랜트</div><div class="author-sub">팔로워 892 · 식물인테리어</div></div>
+            <button class="follow-btn">팔로우</button>
+          </div>
+          <div class="post-body">
+            <div class="post-title">방 한 켠에 식물 코너 만들었어요 🌿</div>
+            <div class="post-text">작은 공간이지만 식물들로 채우니까 완전히 다른 분위기가 나요. 공기청정 효과도 있고 무엇보다 힐링이 됩니다. 키우기 쉬운 식물 위주로 골랐어요...</div>
+          </div>
+          <div class="post-tags"><span class="tag">#식물인테리어</span><span class="tag">#그린인테리어</span></div>
+          <div class="post-stats">
+            <div class="stat">👁️ <span>847</span></div>
+            <div class="stat">🔖 <span>124</span></div>
+            <div class="stat">💬 <span>0</span></div>
+          </div>
+          <div class="cmt-section">
+            <div class="cmt-header">댓글 <span class="cmt-count">0</span></div>
+            <div class="cmt-empty">
+              <div class="cmt-empty-icon">💬</div>
+              <div class="cmt-empty-text">아직 댓글이 없어요.<br><strong style="color:var(--g700)">첫 번째 댓글</strong>을 남겨보세요!</div>
+              <div class="cmt-input-gate" onclick="open1b()">
+                <span style="font-size:20px">✏️</span>
+                <span class="cmt-placeholder">첫 번째 댓글 남기기...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-backdrop" id="s1b" onclick="bgClose('s1b',event)">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">첫 번째 댓글을 남겨보세요</div>
+            <div class="sheet-sub">로그인하면 이 글에 댓글을<br>바로 남길 수 있어요</div>
+            <div class="social-btns">
+              <button class="soc-btn btn-kakao" onclick="doLogin('s1b','t1b')"><span class="soc-icon">💬</span>카카오로 로그인</button>
+              <button class="soc-btn btn-naver" onclick="doLogin('s1b','t1b')"><span class="soc-icon" style="font-weight:900;font-size:14px">N</span>네이버로 로그인</button>
+              <button class="soc-btn btn-google" onclick="doLogin('s1b','t1b')"><span class="soc-icon">G</span>구글로 로그인</button>
+            </div>
+            <div class="email-link">이메일로 로그인 ›</div>
+          </div>
+        </div>
+        <div class="toast" id="t1b"><span class="toast-icon">✏️</span><span>이제 댓글을 남길 수 있어요!</span><span class="toast-action" onclick="hideToast('t1b')">닫기</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════
+     솔루션 2 : PDP 콘텐츠 경유 진입 + 앱 유도
+     ═══════════════════════ -->
+<div class="group-label">
+  <div class="group-badge">Solution 2</div>
+  <div class="group-name">PDP — referrer = Post/Advice/CDP 경유 진입 · 가격 영역 뷰포트 진입 시 슬라이딩 배너 · 직접 진입 위시리스트 탭</div>
+  <div class="group-line"></div>
+</div>
+
+<div class="devices-row">
+
+  <!-- 2-A: PDP 콘텐츠 경유 진입 → 슬라이딩 배너 -->
+  <div class="device-card">
+    <div class="device-meta">
+      <div class="device-step">2-A · PDP (콘텐츠 경유 진입)</div>
+      <div class="device-desc">가격 영역 노출 시 슬라이딩 배너 → 로그인 → 앱 유도</div>
+      <div class="device-sub">referrer = Post/Advice/CDP · 구매 버튼 유지 · 앱 전용 가격 알림 소구</div>
+    </div>
+    <div class="phone" id="p2a">
+      <div class="phone-inner">
+        <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sb-battery"><div class="sb-battery-fill"></div></div></div></div>
+        <div class="nav">
+          <div class="nav-back">‹</div>
+          <div class="nav-title">상품 상세</div>
+          <div class="nav-action" style="font-size:11px;color:#aaa;font-weight:500">집들이 경유</div>
+        </div>
+        <div class="scroll" id="scroll2a" style="position:relative">
+          <div class="steps">
+            <div class="step active" id="st2a-1">① 가격 뷰포트 진입</div>
+            <div class="step-sep">›</div>
+            <div class="step" id="st2a-2">② 배너 탭 → 로그인</div>
+            <div class="step-sep">›</div>
+            <div class="step" id="st2a-3">③ 앱 유도</div>
+          </div>
+          <div class="pdp-img" style="background:linear-gradient(145deg,#FFF5E6,#FFE0B2)">🛋️</div>
+          <div class="pdp-info" id="pdp2a-price">
+            <div class="pdp-brand">MUUTO</div>
+            <div class="pdp-name">아우트라인 소파 3인용 패브릭 라이트그레이</div>
+            <div class="pdp-price-row">
+              <span class="pdp-discount">22%</span>
+              <span class="pdp-price">1,240,000원</span>
+              <span class="pdp-original">1,590,000원</span>
+            </div>
+            <div class="pdp-actions">
+              <div class="wish-btn" id="wish2a">🤍</div>
+              <button class="buy-btn">구매하기</button>
+            </div>
+          </div>
+          <div class="pdp-info-block">
+            <div class="info-label">상품 정보</div>
+            <div class="info-text">덴마크 디자인 하우스 MUUTO의 시그니처 소파. 모듈형 구조로 공간에 맞게 구성 가능. 고밀도 폼 쿠션 적용으로 장기간 사용에도 형태 유지.</div>
+          </div>
+          <div style="height:80px"></div>
+        </div>
+
+        <!-- 슬라이딩 배너 (가격 뷰포트 진입 시) -->
+        <div class="pdp-price-banner" id="banner2a" onclick="openSheet('s2a-login')">
+          <div class="ppb-left">
+            <div class="ppb-bell">🔔</div>
+            <div class="ppb-text">
+              <div class="ppb-title">이 상품 가격이 바뀌면 알려드릴게요</div>
+              <div class="ppb-sub">저장하고 알림받기 →</div>
+            </div>
+          </div>
+          <div class="ppb-close" onclick="event.stopPropagation();hideBanner('banner2a')">✕</div>
+        </div>
+
+        <!-- 로그인 시트 -->
+        <div class="sheet-backdrop" id="s2a-login" onclick="bgClose('s2a-login',event)">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title">가격 내려갈 때 바로 알림받기</div>
+            <div class="sheet-sub">로그인하면 이 상품이 위시리스트에 저장되고<br><strong>가격이 내려가면 앱으로 알림이 가요</strong></div>
+            <div class="social-btns">
+              <button class="soc-btn btn-kakao" onclick="open2aApp()"><span class="soc-icon">💬</span>카카오로 로그인</button>
+              <button class="soc-btn btn-naver" onclick="open2aApp()"><span class="soc-icon" style="font-weight:900;font-size:14px">N</span>네이버로 로그인</button>
+              <button class="soc-btn btn-google" onclick="open2aApp()"><span class="soc-icon">G</span>구글로 로그인</button>
+            </div>
+            <div class="email-link">이메일로 로그인 ›</div>
+          </div>
+        </div>
+
+        <!-- 앱 유도 시트 -->
+        <div class="sheet-backdrop" id="s2a-app" onclick="bgClose('s2a-app',event)">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="app-sheet-icon">🔔</div>
+            <div class="app-sheet-title">위시리스트에 저장됐어요!</div>
+            <div class="app-sheet-sub">가격 알림은 앱에서만 받을 수 있어요<br>앱으로 보면 알림을 바로 설정할 수 있어요</div>
+            <div class="app-benefits">
+              <div class="benefit"><span class="benefit-icon">🔔</span>가격 인하 푸시 알림 (앱 전용)</div>
+              <div class="benefit"><span class="benefit-icon">⚡</span>앱 전용 추가 할인 쿠폰 발급</div>
+              <div class="benefit"><span class="benefit-icon">📦</span>재입고 알림도 앱에서만</div>
+            </div>
+            <button class="app-btn" onclick="closeSheet('s2a-app')">앱으로 보기</button>
+            <div class="app-skip" onclick="closeSheet('s2a-app')">웹으로 계속할게요</div>
+          </div>
+        </div>
+
+        <div class="toast" id="t2a"><span class="toast-icon">❤️</span><span>위시리스트에 저장됐어요!</span><span class="toast-action" onclick="closeSheet('s2a-app')">앱에서 확인 ›</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════
+     솔루션 3 : CC · 집들이 · 노하우 — 이중 트리거 구조
+     ═══════════════════════ -->
+<div class="group-label">
+  <div class="group-badge">Solution 3</div>
+  <div class="group-name">CC · 집들이 · 노하우 — 3-1 스크롤 75% 무액션 모달 (선행 적용) · 3-2 스크랩 기능 인지 넛지</div>
+  <div class="group-line"></div>
+</div>
+
+<div class="devices-row">
+
+  <!-- 3-1: 노하우 스크롤 75% 무액션 모달 -->
+  <div class="device-card">
+    <div class="device-meta">
+      <div class="device-step">3-1 · 노하우</div>
+      <div class="device-desc">스크롤 75% + 스크랩 미발생 → 바텀시트 (선행 적용)</div>
+      <div class="device-sub">스크롤해서 내용 확인 · 75% 도달 시 모달 자동 등장</div>
+    </div>
+    <div class="phone" id="p3a">
+      <div class="phone-inner">
+        <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sb-battery"><div class="sb-battery-fill"></div></div></div></div>
+        <div class="nav"><div class="nav-back">‹</div><div class="nav-title">노하우</div><div class="nav-action">⋯</div></div>
+        <div class="scroll" id="cdp3a-scroll">
+
+          <div class="hero" style="height:200px"><div class="hero-inner" style="background:linear-gradient(145deg,#FFFBEB,#FEF3C7)"><div class="hero-emoji">💡</div><div class="hero-caption">노하우 커버 이미지</div></div></div>
+
+          <div class="post-author">
+            <div class="av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">김</div>
+            <div><div class="author-name">김살림왕</div><div class="author-sub">팔로워 18.2만 · 정리수납</div></div>
+            <button class="follow-btn">팔로우</button>
+          </div>
+
+          <div class="post-body">
+            <div class="post-title">10평 원룸에서도 되는 수납 정리법 완전 정복</div>
+            <div class="post-text">작은 공간에서 살아남는 수납의 핵심은 '수직 공간 활용'이에요. 바닥 면적에 집착하지 말고 벽을 보세요. 오늘은 제가 3년간 원룸 살면서 직접 써본 방법만 알려드릴게요...</div>
+          </div>
+
+          <div style="padding:0 16px 14px">
+            <div style="height:1px;background:var(--g100);margin-bottom:14px"></div>
+            <div style="font-size:13px;color:var(--g700);line-height:1.8">
+              <strong style="color:var(--g900)">1. 침대 아래 서랍</strong><br>
+              침대 프레임을 고를 때 서랍형을 선택하면 이불·옷 등 부피 큰 물건을 숨길 수 있어요. 일반 침대 대비 수납량이 2배 이상 늘어납니다.<br><br>
+              <strong style="color:var(--g900)">2. 문 뒤 행거 활용</strong><br>
+              문 뒤 공간은 대부분 낭비되고 있어요. 오버도어 행거 하나만 달아도 가방·자켓을 깔끔하게 걸 수 있어요.<br><br>
+              <strong style="color:var(--g900)">3. 세로형 선반 적극 활용</strong><br>
+              가로형 책상보다 세로형 선반이 같은 면적에서 3배 많은 물건을 수납할 수 있어요...
+            </div>
+          </div>
+          <div style="height:40px;background:linear-gradient(to bottom,transparent,#fff);margin-top:-20px;position:relative;z-index:2"></div>
+          <div style="height:40px"></div>
+        </div>
+
+        <!-- 3-1 무액션 모달 (스크롤 75% 도달 시) -->
+        <div class="sheet-backdrop" id="s3a" onclick="bgClose('s3a',event)">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div style="font-size:32px;text-align:center;margin-bottom:8px">🔖</div>
+            <div class="sheet-title">나중에 인테리어할 때<br>다시 꺼내볼 수 있게 저장해두세요</div>
+            <div class="sheet-sub" style="margin-top:6px">12,847명이 이미 저장해둔 노하우예요<br>로그인하면 보관함에 바로 저장돼요</div>
+            <div class="social-btns">
+              <button class="soc-btn btn-kakao" onclick="doLogin('s3a','t3a')"><span class="soc-icon">💬</span>카카오로 로그인</button>
+              <button class="soc-btn btn-naver" onclick="doLogin('s3a','t3a')"><span class="soc-icon" style="font-weight:900;font-size:14px">N</span>네이버로 로그인</button>
+              <button class="soc-btn btn-google" onclick="doLogin('s3a','t3a')"><span class="soc-icon">G</span>구글로 로그인</button>
+            </div>
+            <div class="email-link">이메일로 로그인 ›</div>
+            <div style="text-align:center;margin-top:8px"><span style="font-size:12px;color:var(--g400);cursor:pointer" onclick="closeSheet('s3a')">지금은 괜찮아요</span></div>
+          </div>
+        </div>
+        <div class="toast" id="t3a"><span class="toast-icon">🔖</span><span>보관함에 저장됐어요!</span><span class="toast-action" onclick="hideToast('t3a')">닫기</span></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 3-2: 스크랩 기능 인지 넛지 (스낵바) -->
+  <div class="device-card">
+    <div class="device-meta">
+      <div class="device-step">3-2 · 노하우</div>
+      <div class="device-desc">진입 직후 스낵바 → 저장 가치 전달 → 탭 시 로그인 바텀시트</div>
+      <div class="device-sub">콘텐츠 소비를 방해하지 않음 · 2~3초 후 자동 사라짐 · 탭하면 로그인 연결</div>
+    </div>
+    <div class="phone" id="p3b">
+      <div class="phone-inner">
+        <div class="sb"><span class="sb-time">9:41</span><div class="sb-icons"><div class="sb-battery"><div class="sb-battery-fill"></div></div></div></div>
+        <div class="nav"><div class="nav-back">‹</div><div class="nav-title">노하우</div><div class="nav-action">⋯</div></div>
+        <div class="scroll" id="scroll3b">
+          <div class="hero" style="height:200px"><div class="hero-inner" style="background:linear-gradient(145deg,#FFFBEB,#FEF3C7)"><div class="hero-emoji">💡</div><div class="hero-caption">노하우 커버 이미지</div></div></div>
+          <div class="post-author">
+            <div class="av" style="background:linear-gradient(135deg,#f093fb,#f5576c)">김</div>
+            <div><div class="author-name">김살림왕</div><div class="author-sub">팔로워 18.2만 · 정리수납</div></div>
+            <button class="follow-btn">팔로우</button>
+          </div>
+          <div class="post-body">
+            <div class="post-title">10평 원룸에서도 되는 수납 정리법 완전 정복</div>
+            <div class="post-text">작은 공간에서 살아남는 수납의 핵심은 '수직 공간 활용'이에요. 바닥 면적에 집착하지 말고 벽을 보세요. 오늘은 제가 3년간 원룸 살면서 직접 써본 방법만 알려드릴게요...</div>
+          </div>
+          <div style="padding:0 16px 14px">
+            <div style="height:1px;background:var(--g100);margin-bottom:14px"></div>
+            <div style="font-size:13px;color:var(--g700);line-height:1.8">
+              <strong style="color:var(--g900)">1. 침대 아래 서랍</strong><br>
+              침대 프레임을 고를 때 서랍형을 선택하면 이불·옷 등 부피 큰 물건을 숨길 수 있어요.<br><br>
+              <strong style="color:var(--g900)">2. 문 뒤 행거 활용</strong><br>
+              문 뒤 공간은 대부분 낭비되고 있어요. 오버도어 행거 하나만 달아도 깔끔해요.
+            </div>
+          </div>
+          <div style="height:60px"></div>
+        </div>
+        <!-- 스낵바 -->
+        <div id="snack3b" onclick="openSheet('s3b-login')" style="
+          position:absolute;bottom:16px;left:12px;right:12px;
+          background:var(--g900);color:#fff;
+          border-radius:12px;padding:12px 14px;
+          display:flex;align-items:center;gap:10px;
+          cursor:pointer;z-index:30;
+          box-shadow:0 4px 16px rgba(0,0,0,0.3);
+          opacity:0;transform:translateY(12px);
+          transition:opacity .3s,transform .3s;
+        ">
+          <span style="font-size:18px">💡</span>
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:600;line-height:1.4">이 콘텐츠, 저장해두면 나중에 다시 찾을 수 있어요</div>
+          </div>
+          <span style="font-size:11px;color:var(--g400);white-space:nowrap">저장 →</span>
+        </div>
+        <!-- 로그인 바텀시트 -->
+        <div class="sheet-backdrop" id="s3b-login" onclick="bgClose('s3b-login',event)">
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div style="font-size:32px;text-align:center;margin-bottom:8px">🔖</div>
+            <div class="sheet-title">나중에 인테리어할 때<br>다시 꺼내볼 수 있게 저장해두세요</div>
+            <div class="sheet-sub" style="margin-top:6px">로그인하면 보관함에 바로 저장돼요</div>
+            <div class="social-btns">
+              <button class="soc-btn btn-kakao" onclick="doLogin('s3b-login','t3b')"><span class="soc-icon">💬</span>카카오로 로그인</button>
+              <button class="soc-btn btn-naver" onclick="doLogin('s3b-login','t3b')"><span class="soc-icon" style="font-weight:900;font-size:14px">N</span>네이버로 로그인</button>
+              <button class="soc-btn btn-google" onclick="doLogin('s3b-login','t3b')"><span class="soc-icon">G</span>구글로 로그인</button>
+            </div>
+            <div class="email-link">이메일로 로그인 ›</div>
+            <div style="text-align:center;margin-top:8px"><span style="font-size:12px;color:var(--g400);cursor:pointer" onclick="closeSheet('s3b-login')">지금은 괜찮아요</span></div>
+          </div>
+        </div>
+        <div class="toast" id="t3b"><span class="toast-icon">🔖</span><span>보관함에 저장됐어요!</span><span class="toast-action" onclick="hideToast('t3b')">닫기</span></div>
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<style>
+/* ── PDP 슬라이딩 배너 ── */
+.pdp-price-banner {
+  position:absolute;
+  bottom:0; left:0; right:0;
+  background:#fff;
+  border-top:1px solid var(--g100);
+  padding:12px 14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  z-index:50;
+  transform:translateY(100%);
+  transition:transform .4s cubic-bezier(.32,0,.15,1);
+  box-shadow:0 -4px 20px rgba(0,0,0,.08);
+  cursor:pointer;
+}
+.pdp-price-banner.show { transform:translateY(0); }
+.ppb-left { display:flex; align-items:center; gap:10px; flex:1; }
+.ppb-bell {
+  width:36px; height:36px; background:#EBF1FF; border-radius:10px;
+  display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+}
+.ppb-text { flex:1; }
+.ppb-title { font-size:13px; font-weight:700; color:var(--g900); }
+.ppb-sub { font-size:11px; color:var(--blue); font-weight:600; margin-top:1px; }
+.ppb-close {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--g100); display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:var(--g500); flex-shrink:0; cursor:pointer;
+}
+</style>
+
+<script>
+// ── 유틸 ──
+function openSheet(id){ document.getElementById(id).classList.add('open'); }
+function closeSheet(id){ document.getElementById(id).classList.remove('open'); }
+function bgClose(id, e){ if(e.target===document.getElementById(id)) closeSheet(id); }
+function showToast(id){
+  const t=document.getElementById(id);
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+function hideToast(id){ document.getElementById(id).classList.remove('show'); }
+function hideBanner(id){ document.getElementById(id).classList.remove('show'); }
+
+// ── Sol 1-A ──
+function open1a(){ openSheet('s1a'); }
+function doLogin(sid, tid){
+  closeSheet(sid);
+  showToast(tid);
+}
+
+// ── Sol 1-B ──
+function open1b(){ openSheet('s1b'); }
+
+// ── Sol 2-A : PDP 슬라이딩 배너 ──
+function open2aApp(){
+  closeSheet('s2a-login');
+  // 스텝 업데이트
+  const s1=document.getElementById('st2a-1');
+  const s2=document.getElementById('st2a-2');
+  const s3=document.getElementById('st2a-3');
+  s1.classList.remove('active'); s1.classList.add('done'); s1.textContent='✓ 배너 탭';
+  s2.classList.add('done'); s2.textContent='✓ 로그인';
+  s3.classList.add('active');
+  // 토스트 먼저
+  showToast('t2a');
+  // 앱 유도 시트 딜레이
+  setTimeout(()=>openSheet('s2a-app'), 600);
+}
+
+// ── Sol 2-A 스크롤 감지 → 배너 등장 ──
+document.addEventListener('DOMContentLoaded', ()=>{
+
+  // PDP 가격 영역 뷰포트 진입 시 배너 슬라이드
+  const scroll2a = document.getElementById('scroll2a');
+  const priceEl  = document.getElementById('pdp2a-price');
+  const banner2a = document.getElementById('banner2a');
+  if(scroll2a && priceEl && banner2a){
+    let shown = false;
+    scroll2a.addEventListener('scroll', function(){
+      if(shown) return;
+      const scrollRect = scroll2a.getBoundingClientRect();
+      const priceRect  = priceEl.getBoundingClientRect();
+      // 가격 영역 상단이 스크롤 컨테이너 하단보다 위에 있으면 = 뷰포트 안
+      if(priceRect.top < scrollRect.bottom){
+        shown = true;
+        banner2a.classList.add('show');
+      }
+    });
+    // 초기 로드 시 이미 보이면 딜레이 후 등장
+    setTimeout(()=>{
+      if(!shown){
+        const scrollRect = scroll2a.getBoundingClientRect();
+        const priceRect  = priceEl.getBoundingClientRect();
+        if(priceRect.top < scrollRect.bottom){ shown=true; banner2a.classList.add('show'); }
+      }
+    }, 800);
+  }
+
+  // Sol 3-2: 스낵바 인지 넛지
+  const snack3b = document.getElementById('snack3b');
+  if(snack3b){
+    setTimeout(()=>{
+      snack3b.style.opacity = '1';
+      snack3b.style.transform = 'translateY(0)';
+      setTimeout(()=>{
+        snack3b.style.opacity = '0';
+        snack3b.style.transform = 'translateY(12px)';
+      }, 3000);
+    }, 800);
+  }
+
+
+  const scroll3a = document.getElementById('cdp3a-scroll');
+  if(scroll3a){
+    let shown3a = false;
+    scroll3a.addEventListener('scroll', function(){
+      if(shown3a) return;
+      const pct = this.scrollTop / (this.scrollHeight - this.clientHeight);
+      if(pct >= 0.75){ shown3a=true; openSheet('s3a'); }
+    });
+  }
+
+});
+
+// ── Sol 1-A: 정렬 전환 ──
+const sortData = {
+  popular: [
+    { av:'linear-gradient(135deg,#f093fb,#f5576c)', nick:'이인테리어', text:'와 진짜 너무 예쁘다... 저도 이케아 KALLAX 쓰는데 활용법이 다르네요 🥹', time:'좋아요 84' },
+    { av:'linear-gradient(135deg,#43e97b,#38f9d7)', nick:'최자취왕', text:'이사 준비 중인데 이 글 덕분에 방향 잡았어요! 전체 예산 내역 공유 가능한가요?', time:'좋아요 61' },
+  ],
+  recent: [
+    { av:'linear-gradient(135deg,#4facfe,#00f2fe)', nick:'박집꾸러기', text:'조명 어디 거예요? 브랜드 알 수 있을까요?', time:'3분 전' },
+    { av:'linear-gradient(135deg,#fa709a,#fee140)', nick:'정꾸미기', text:'이케아 쇼파 어떤 모델이에요??', time:'11분 전' },
+  ],
+};
+
+function switchSort(type) {
+  const d = sortData[type];
+  // 상위 댓글 내용 교체
+  document.querySelector('#cmt-top-1 .cmt-av').style.background = d[0].av;
+  document.querySelector('#cmt-top-1 .cmt-nick').textContent = d[0].nick;
+  document.getElementById('cmt-top-1-text').textContent = d[0].text;
+  document.getElementById('cmt-top-1-time').textContent = d[0].time;
+  document.querySelector('#cmt-top-2 .cmt-av').style.background = d[1].av;
+  document.querySelector('#cmt-top-2 .cmt-nick').textContent = d[1].nick;
+  document.getElementById('cmt-top-2-text').textContent = d[1].text;
+  document.getElementById('cmt-top-2-time').textContent = d[1].time;
+  // 탭 스타일
+  const isPopular = type === 'popular';
+  document.getElementById('sort-popular').style.background = isPopular ? 'var(--g900)' : 'transparent';
+  document.getElementById('sort-popular').style.color = isPopular ? '#fff' : 'var(--g500)';
+  document.getElementById('sort-popular').style.fontWeight = isPopular ? '700' : '600';
+  document.getElementById('sort-recent').style.background = !isPopular ? 'var(--g900)' : 'transparent';
+  document.getElementById('sort-recent').style.color = !isPopular ? '#fff' : 'var(--g500)';
+  document.getElementById('sort-recent').style.fontWeight = !isPopular ? '700' : '600';
+}
+
+
+const typeConfig = {
+  project: { nav:'집들이', title:'이 집, 저장해두고 또 봐요', sub:'로그인하면 스크랩이<br><strong>보관함에 자동으로 저장돼요</strong>' },
+  advice:  { nav:'노하우', title:'이 노하우, 저장해두면 두고두고 써요', sub:'9,724명이 이 글을 스크랩했어요<br>로그인하면 나도 저장할 수 있어요' },
+  card:    { nav:'카드',   title:'마음에 드는 사진, 모아두세요', sub:'로그인하면 사진이<br><strong>스크랩 보관함에 저장돼요</strong>' },
+};
+let currentType = 'project';
+
+function switchType(btn, type){
+  currentType = type;
+  document.querySelectorAll('.type-tab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  ['project','advice','card'].forEach(t=>{
+    document.getElementById('tv-'+t).classList.toggle('on', t===type);
+  });
+  document.getElementById('nav2b').textContent = typeConfig[type].nav;
+  document.getElementById('scroll2b').scrollTop = 0;
+}
+
+function openScrap(type){
+  currentType = type;
+  const cfg = typeConfig[type];
+  document.getElementById('s2b-title').textContent = cfg.title;
+  document.getElementById('s2b-sub').innerHTML = cfg.sub;
+  openSheet('s2b-scrap');
+}
+
+function open2bApp(){
+  closeSheet('s2b-scrap');
+  showToast('t2b');
+  setTimeout(()=>openSheet('s2b-app'), 600);
+}
+</script>
+</body>
+</html>
